@@ -25,17 +25,9 @@ For a live rehearsal, give the Lightwell Maven updates room in the first run. On
 2. Select `main`, keep `logLevel` at `info`, and select **Run workflow**.
 3. Open the new run and inspect the **Run Renovate** step. The workflow passes the fork's repository name to Renovate, so it processes the fork directly. A successful run indicates that Renovate completed its check. The PR diff in the next step shows whether it found a Lightwell rebuild. [Running a workflow manually](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [Renovate fork processing](https://docs.renovatebot.com/configuration-options/#forkprocessing)
 
-## 4. Review and build a Lightwell update
+## 4. Create Baseline SBOM
 
-1. Open **Pull requests** in your fork. Choose a Renovate PR that updates a Maven dependency to an `.rhlw-` version. Check that the PR base is your fork's `main`.
-2. Open **Files changed** and inspect the version change in `pom.xml`. For example, the Woodstox PR changes `6.0.3` to `6.0.3.rhlw-00001`. Other demo updates include org.json, JsonPath, and the Spring Framework pins. The registry determines which rebuilds are currently available.
-3. If the PR shows a workflow approval banner, select **Approve workflows to run**. GitHub queues this approval when the workflow creates the PR with the built-in token. [Approval behavior for the built-in token](https://docs.github.com/en/actions/concepts/security/github_token)
-4. Open the **Container build** workflow run from the PR's **Checks** tab or under **Actions → Container build**. In the **Build image** step, confirm that Maven reports `BUILD SUCCESS` and that the workflow finishes successfully. The `Containerfile` builds with Java 17 and copies the executable JAR and Maven SBOM into the image.
-5. Merge the PR into your fork's `main` if you want to keep the update. Repeat for the other Lightwell PRs you want in the combined demo build.
-
-## 5. Verify the packaged versions or compare SBOMs
-
-The PR diff and passing container check are enough to demonstrate the GitHub workflow. To inspect the packaged versions or save SBOMs for comparison, use Java 17, Maven, and `jq` locally. Before merging the Lightwell PRs, replace `YOUR-LOGIN` with your GitHub.com username and build the baseline from your fork.
+ To inspect the packaged versions or save SBOMs for comparison later, use Java 17, Maven, and `jq` locally. Replace `YOUR-LOGIN` with your GitHub.com username and build the baseline from your fork.
 
 ```bash
 git clone https://github.com/YOUR-LOGIN/lightwell-java-demo-app.git
@@ -43,6 +35,17 @@ cd lightwell-java-demo-app
 mvn clean package
 cp target/bom.json baseline-bom.json
 ```
+
+
+## 5. Review and build a Lightwell update
+
+1. Open **Pull requests** in your fork. Choose a Renovate PR that updates a Maven dependency to an `.rhlw-` version. Check that the PR base is your fork's `main`.
+2. Open **Files changed** and inspect the version change in `pom.xml`. For example, the Woodstox PR changes `6.0.3` to `6.0.3.rhlw-00001`. Other demo updates include org.json, JsonPath, and the Spring Framework pins. The registry determines which rebuilds are currently available.
+3. If the PR shows a workflow approval banner, select **Approve workflows to run**. GitHub queues this approval when the workflow creates the PR with the built-in token. [Approval behavior for the built-in token](https://docs.github.com/en/actions/concepts/security/github_token)
+4. Open the **Container build** workflow run from the PR's **Checks** tab or under **Actions → Container build**. In the **Build image** step, confirm that Maven reports `BUILD SUCCESS` and that the workflow finishes successfully. The `Containerfile` builds with Java 17 and copies the executable JAR and Maven SBOM into the image.
+5. Merge the PR into your fork's `main` if you want to keep the update. Repeat for the other Lightwell PRs you want in the combined demo build.
+
+## 6. Verify the packaged versions or compare SBOMs
 
 After merging the desired PRs, run the following in the same clone.
 
